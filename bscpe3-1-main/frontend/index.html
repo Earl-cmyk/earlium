@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Earlium</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><a class="brand" href="/"><span>E</span> earlium</a><nav><a href="#reminders">Reminders</a><a href="#schedule">Schedule</a></nav></header>
+  <main>
+    <section class="intro"><p class="kicker">STUDENT COMMAND CENTER</p><h1>Keep the week in view.</h1><p>Deadlines, reminders, and classes in one quiet place.</p></section>
+    <section id="reminders" class="panel"><div class="panel-heading"><div><p class="kicker">NITRO REMINDERS</p><h2>Upcoming deadlines</h2></div><button id="refresh" title="Refresh reminders">Refresh</button></div><div id="reminder-list" class="list"><p class="muted">Loading reminders...</p></div></section>
+    <section id="schedule" class="panel"><div class="panel-heading"><div><p class="kicker">THIS WEEK</p><h2>Class schedule</h2></div><input id="schedule-date" type="date" aria-label="Schedule date"></div><div id="schedule-list" class="list"><p class="muted">Loading schedule...</p></div></section>
+  </main>
+  <footer>earlium <span>·</span> powered by Nitro</footer>
+  <script>window.EARLIUM_API_URL = window.EARLIUM_API_URL || '';</script>
+  <script src="app.js"></script>
+</body>
+</html>

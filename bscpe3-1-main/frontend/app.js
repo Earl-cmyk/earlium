@@ -1,0 +1,13 @@
+const apiRoot = (window.EARLIUM_API_URL || '').replace(/\/$/, '');
+const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+const request = async (path, options) => { const response = await fetch(`${apiRoot}${path}`, options); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Request failed'); return data; };
+const dateInput = document.querySelector('#schedule-date');
+const today = new Date();
+dateInput.value = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(today);
+function reminderMarkup(task) { return `<article class="reminder ${task.completed ? 'done' : ''}"><div><time>${new Date(task.deadline).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</time><h3>${escapeHtml(task.title)}</h3><small>${escapeHtml(task.course)}</small></div><button data-task="${task.id}" data-completed="${task.completed ? 'false' : 'true'}">${task.completed ? 'Reopen' : 'Mark as done'}</button></article>`; }
+async function loadReminders() { const data = await request('/api/reminders'); document.querySelector('#reminder-list').innerHTML = data.reminders.length ? data.reminders.map(reminderMarkup).join('') : '<p class="muted">No reminders yet.</p>'; }
+async function loadSchedule() { const data = await request(`/api/schedule?date=${dateInput.value}`); document.querySelector('#schedule-list').innerHTML = data.classes.length ? data.classes.map((item) => `<article class="class"><time>${escapeHtml(item.start)}–${escapeHtml(item.end)}</time><strong>${escapeHtml(item.course)}</strong></article>`).join('') : '<p class="muted">No class listed.</p>'; }
+document.querySelector('#reminder-list').onclick = async (event) => { const button = event.target.closest('[data-task]'); if (!button) return; button.disabled = true; try { await request(`/api/tasks/${button.dataset.task}/complete`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ completed: button.dataset.completed === 'true' }) }); await loadReminders(); } catch (error) { button.disabled = false; window.alert(error.message); } };
+document.querySelector('#refresh').onclick = () => Promise.all([loadReminders(), loadSchedule()]);
+dateInput.onchange = () => loadSchedule().catch((error) => { document.querySelector('#schedule-list').innerHTML = `<p class="error">${escapeHtml(error.message)}</p>`; });
+Promise.all([loadReminders(), loadSchedule()]).catch((error) => { document.querySelector('#reminder-list').innerHTML = `<p class="error">${escapeHtml(error.message)}</p>`; });
